@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GirlTalk Stories - Empowering Girls Together</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        @keyframes sparkle {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .animate-fadeInUp {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+        
+        .animate-pulse-gentle {
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        .animate-sparkle {
+            animation: sparkle 1.5s ease-in-out infinite;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #ff6b9d 0%, #c44569 50%, #f8b500 100%);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(255, 107, 157, 0.2);
+        }
+        
+        .story-card {
+            background: linear-gradient(145deg, #fff5f8 0%, #ffe8f1 100%);
+            border-left: 4px solid #ff6b9d;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80%;
+            overflow-y: auto;
+        }
+        
+        .chat-message {
+            margin-bottom: 15px;
+            padding: 12px;
+            border-radius: 15px;
+            max-width: 80%;
+        }
+        
+        .message-sent {
+            background: linear-gradient(135deg, #ff6b9d, #c44569);
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .message-received {
+            background: #f3f4f6;
+            color: #374151;
+            margin-right: auto;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin: 2px;
+        }
+        
+        .badge-bronze { background: #cd7f32; color: white; }
+        .badge-silver { background: #c0c0c0; color: #333; }
+        .badge-gold { background: #ffd700; color: #333; }
+        .badge-pink { background: #ff6b9d; color: white; }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b9d, #f8b500);
+            transition: width 0.3s ease;
+        }
+        
+        .floating-hearts {
+            position: absolute;
+            pointer-events: none;
+        }
+        
+        .heart {
+            position: absolute;
+            color: #ff6b9d;
+            font-size: 20px;
+            animation: floatUp 2s ease-out forwards;
+        }
+        
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100px) scale(0.5);
+            }
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1001;
+            padding: 15px 20px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+        
+        .notification.info {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        }
+        
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            padding: 10px;
+            color: #6b7280;
+            font-style: italic;
+        }
+        
+        .typing-dots {
+            display: inline-flex;
+            margin-left: 5px;
+        }
+        
+        .typing-dots span {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: #6b7280;
+            margin: 0 1px;
+            animation: typingDots 1.4s infinite;
+        }
+        
+        .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typingDots {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body class="font-sans bg-gradient-to-br from-pink-50 via-purple-50 to-yellow-50 min-h-full">
+    <!-- Header -->
+    <header class="gradient-bg text-white py-8 px-4 text-center relative overflow-hidden">
+        <div class="absolute inset-0 opacity-20">
+            <div class="absolute top-4 left-4 animate-sparkle">✨</div>
+            <div class="absolute top-8 right-8 animate-sparkle" style="animation-delay: 0.5s;">🌟</div>
+            <div class="absolute bottom-4 left-1/4 animate-sparkle" style="animation-delay: 1s;">💫</div>
+            <div class="absolute bottom-8 right-1/4 animate-sparkle" style="animation-delay: 1.5s;">⭐</div>
+        </div>
+        <div class="relative z-10">
+            <h1 class="text-4xl md:text-5xl font-bold mb-4 animate-fadeInUp">
+                GirlTalk Stories 🌸
+            </h1>
+            <p class="text-xl md:text-2xl mb-6 animate-fadeInUp" style="animation-delay: 0.2s;">
+                Empowering Girls • Building Confidence • Creating Change
+            </p>
+            <div class="flex justify-center space-x-4 animate-fadeInUp" style="animation-delay: 0.4s;">
+                <div class="bg-white/20 backdrop-blur-sm rounded-full px-4 py-2">
+                    <span class="text-sm font-semibold">🏆 1,247 Stories Shared</span>
+                </div>
+                <div class="bg-white/20 backdrop-blur-sm rounded-full px-4 py-2">
+                    <span class="text-sm font-semibold">👭 892 Girls Connected</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex justify-center">
+                <div class="flex space-x-1 md:space-x-4 py-4">
+                    <button onclick="showSection('stories')" class="nav-btn px-4 py-2 rounded-full font-semibold transition-all bg-pink-500 text-white">
+                        📖 Stories
+                    </button>
+                    <button onclick="showSection('chat')" class="nav-btn px-4 py-2 rounded-full font-semibold transition-all text-pink-600 hover:bg-pink-100">
+                        💬 Chat
+                    </button>
+                    <button onclick="showSection('dignity')" class="nav-btn px-4 py-2 rounded-full font-semibold transition-all text-pink-600 hover:bg-pink-100">
+                        👑 Dignity
+                    </button>
+                    <button onclick="showSection('equality')" class="nav-btn px-4 py-2 rounded-full font-semibold transition-all text-pink-600 hover:bg-pink-100">
+                        ⚖️ Equality
+                    </button>
+                    <button onclick="showSection('learn')" class="nav-btn px-4 py-2 rounded-full font-semibold transition-all text-pink-600 hover:bg-pink-100">
+                        🎓 Learn
+                    </button>
+                    <button onclick="showSection('profile')" class="nav-btn px-4 py-2 rounded-full font-semibold transition-all text-pink-600 hover:bg-pink-100">
+                        👤 Profile
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-4 py-8">
+        <!-- Stories Section -->
+        <section id="stories" class="section-content">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">📖 Story Wall</h2>
+                <p class="text-lg text-gray-600">Share your journey, inspire others, and celebrate every victory</p>
+            </div>
+
+            <!-- Story Submission -->
+            <div class="bg-white rounded-2xl p-6 shadow-lg mb-8 card-hover">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">✍️ Share Your Story</h3>
+                <form onsubmit="submitStory(event)" class="space-y-4">
+                    <div>
+                        <label for="story-title" class="block text-sm font-medium text-gray-700 mb-2">Story Title</label>
+                        <input type="text" id="story-title" placeholder="Give your story a meaningful title..." class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500">
+                    </div>
+                    <div>
+                        <label for="story-content" class="block text-sm font-medium text-gray-700 mb-2">Your Story</label>
+                        <textarea id="story-content" rows="4" placeholder="Share your experience, challenge, or achievement..." class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500"></textarea>
+                    </div>
+                    <div>
+                        <label for="story-category" class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                        <select id="story-category" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500">
+                            <option value="education">📚 Education & Learning</option>
+                            <option value="leadership">👑 Leadership & Confidence</option>
+                            <option value="health">🏥 Health & Wellness</option>
+                            <option value="friendship">👭 Friendship & Support</option>
+                            <option value="dreams">🌟 Dreams & Aspirations</option>
+                            <option value="challenges">💪 Overcoming Challenges</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full bg-gradient-to-r from-pink-500 to-purple-600 text-white py-3 rounded-lg font-semibold hover:from-pink-600 hover:to-purple-700 transition-all transform hover:scale-105">
+                        Share My Story 🌟
+                    </button>
+                </form>
+            </div>
+
+            <!-- Story Feed -->
+            <div id="story-feed" class="space-y-6">
+                <!-- Sample Stories -->
+                <div class="story-card rounded-2xl p-6 shadow-lg card-hover">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-gradient-to-r from-pink-400 to-purple-500 rounded-full flex items-center justify-center text-white font-bold text-lg mr-4">A</div>
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-800">"My First Day Leading" – Amina</h3>
+                                <p class="text-sm text-gray-500">Leadership & Confidence • 2 hours ago</p>
+                            </div>
+                        </div>
+                        <span class="badge badge-gold">🏆 Inspiring</span>
+                    </div>
+                    <p class="text-gray-700 mb-4">I was chosen to lead our school's debate team. My hands were shaking, but I remembered what my mentor said: "Your voice matters." We won the competition, and I realized that leadership isn't about being fearless—it's about being brave despite the fear.</p>
+                    <div class="flex items-center justify-between">
+                        <div class="flex space-x-4">
+                            <button onclick="supportStory(this)" class="flex items-center space-x-2 text-pink-600 hover:text-pink-700 transition-colors">
+                                <span class="text-lg">💗</span>
+                                <span class="support-count">47</span>
+                                <span>Support</span>
+                            </button>
+                            <button onclick="openComments()" class="flex items-center space-x-2 text-gray-600 hover:text-gray-700 transition-colors">
+                                <span>💬</span>
+                                <span>12 Comments</span>
+                            </button>
+                        </div>
+                        <button onclick="shareStory()" class="text-purple-600 hover:text-purple-700 transition-colors">
+                            <span>🔗 Share</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="story-card rounded-2xl p-6 shadow-lg card-hover">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-gradient-to-r from-green-400 to-blue-500 rounded-full flex items-center justify-center text-white font-bold text-lg mr-4">C</div>
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-800">"Breaking Barriers" – Claudine</h3>
+                                <p class="text-sm text-gray-500">Dreams & Aspirations • 5 hours ago</p>
+                            </div>
+                        </div>
+                        <span class="badge badge-pink">💪 Empowering</span>
+                    </div>
+                    <p class="text-gray-700 mb-4">They said girls can't be good at mathematics. I studied harder, asked questions, and never gave up. Today, I'm the top student in my class and I'm tutoring other girls. We're proving that there are no limits to what we can achieve!</p>
+                    <div class="flex items-center justify-between">
+                        <div class="flex space-x-4">
+                            <button onclick="supportStory(this)" class="flex items-center space-x-2 text-pink-600 hover:text-pink-700 transition-colors">
+                                <span class="text-lg">💗</span>
+                                <span class="support-count">89</span>
+                                <span>Support</span>
+                            </button>
+                            <button onclick="openComments()" class="flex items-center space-x-2 text-gray-600 hover:text-gray-700 transition-colors">
+                                <span>💬</span>
+                                <span>23 Comments</span>
+                            </button>
+                        </div>
+                        <button onclick="shareStory()" class="text-purple-600 hover:text-purple-700 transition-colors">
+                            <span>🔗 Share</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Chat Section -->
+        <section id="chat" class="section-content hidden">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">💬 Safe Chat Rooms</h2>
+                <p class="text-lg text-gray-600">Connect with other girls in moderated, supportive spaces</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <!-- Chat Room Cards -->
+                <div class="bg-white rounded-2xl p-6 shadow-lg card-hover cursor-pointer" onclick="openChatRoom('confidence')">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-gradient-to-r from-pink-400 to-purple-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl">💪</span>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Confidence Corner</h3>
+                        <p class="text-gray-600 mb-4">Build self-esteem and share confidence tips</p>
+                        <div class="flex justify-between text-sm text-gray-500">
+                            <span>🟢 24 online</span>
+                            <span>👥 156 members</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 shadow-lg card-hover cursor-pointer" onclick="openChatRoom('health')">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-gradient-to-r from-green-400 to-teal-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl">🏥</span>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Health & Wellness</h3>
+                        <p class="text-gray-600 mb-4">Discuss health topics in a safe space</p>
+                        <div class="flex justify-between text-sm text-gray-500">
+                            <span>🟢 18 online</span>
+                            <span>👥 203 members</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 shadow-lg card-hover cursor-pointer" onclick="openChatRoom('dreams')">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl">🌟</span>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Dreams & Goals</h3>
+                        <p class="text-gray-600 mb-4">Share aspirations and support each other</p>
+                        <div class="flex justify-between text-sm text-gray-500">
+                            <span>🟢 31 online</span>
+                            <span>👥 189 members</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Interface (Hidden by default) -->
+            <div id="chat-interface" class="hidden bg-white rounded-2xl shadow-lg overflow-hidden">
+                <div class="bg-gradient-to-r from-pink-500 to-purple-600 text-white p-4">
+                    <div class="flex justify-between items-center">
+                        <h3 id="chat-room-title" class="text-lg font-semibold">Confidence Corner</h3>
+                        <button onclick="closeChatRoom()" class="text-white hover:text-gray-200">✕</button>
+                    </div>
+                </div>
+                <div id="chat-messages" class="h-96 overflow-y-auto p-4 space-y-3">
+                    <!-- Messages will be populated here -->
+                </div>
+                <div class="typing-indicator p-4">
+                    <span>Someone is typing</span>
+                    <div class="typing-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+                <div class="border-t p-4">
+                    <div class="flex space-x-2">
+                        <input type="text" id="chat-input" placeholder="Type your message..." class="flex-1 px-4 py-2 border border-gray-300 rounded-full focus:ring-2 focus:ring-pink-500 focus:border-pink-500">
+                        <button onclick="sendMessage()" class="bg-gradient-to-r from-pink-500 to-purple-600 text-white px-6 py-2 rounded-full hover:from-pink-600 hover:to-purple-700 transition-all">
+                            Send
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Girls' Dignity Section -->
+        <section id="dignity" class="section-content hidden">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">👑 Girls' Dignity & Rights</h2>
+                <p class="text-lg text-gray-600">Understanding your worth, rights, and the respect you deserve</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- What is Dignity -->
+                <div class="bg-white rounded-2xl p-6 shadow-lg card-hover">
+                    <div class="text-center mb-6">
+                        <div class="w-20 h-20 bg-gradient-to-r from-purple-400 to-pink-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-3xl">👑</span>
+                        </div>
+                        <h3 class="text-2xl font-semibold text-gray-800">What is Dignity?</h3>
+                    </div>
+                    <div class="space-y-4 text-gray-700">
+                        <p><strong>Dignity means:</strong></p>
+                        <ul class="space-y-2">
+                            <li class="flex items-start">
+                                <span class="text-pink-500 mr-2">✓</span>
+                                <span>Being treated with respect regardless of your background</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-pink-500 mr-2">✓</span>
+                                <span>Having your voice heard and opinions valued</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-pink-500 mr-2">✓</span>
+                                <span>Being free from discrimination and harassment</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-pink-500 mr-2">✓</span>
+                                <span>Having control over your own body and choices</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-pink-500 mr-2">✓</span>
+                                <span>Access to education, healthcare, and opportunities</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Your Rights -->
+                <div class="bg-white rounded-2xl p-6 shadow-lg card-hover">
+                    <div class="text-center mb-6">
+                        <div class="w-20 h-20 bg-gradient-to-r from-blue-400 to-purple-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-3xl">⚖️</span>
+                        </div>
+                        <h3 class="text-2xl font-semibold text-gray-800">Your Rights as a Girl</h3>
+                    </div>
+                    <div class="space-y-3 text-gray-700">
+                        <div class="bg-blue-50 p-3 rounded-lg">
+                            <h4 class="font-semibold text-blue-800">🎓 Right to Education</h4>
+                            <p class="text-sm">Equal access to quality education at all levels</p>
+                        </div>
+                        <div class="bg-green-50 p-3 rounded-lg">
+                            <h4 class="font-semibold text-green-800">🏥 Right to Health</h4>
+                            <p class="text-sm">Access to healthcare, including reproductive health</p>
+                        </div>
+                        <div class="bg-purple-50 p-3 rounded-lg">
+                            <h4 class="font-semibold text-purple-800">🛡️ Right to Safety</h4>
+                            <p class="text-sm">Protection from violence, abuse, and exploitation</p>
+                        </div>
+                        <div class="bg-pink-50 p-3 rounded-lg">
+                            <h4 class="font-semibold text-pink-800">🗣️ Right to Expression</h4>
+                            <p class="text-sm">Freedom to express opinions and participate in decisions</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Scenarios -->
+            <div class="bg-white rounded-2xl p-6 shadow-lg card-hover mb-8">
+                <h3 class="text-2xl font-semibold text-gray-800 mb-6 text-center">🎭 Real-Life Scenarios</h3>
+                <p class="text-gray-600 text-center mb-6">Learn how to handle challenging situations with confidence</p>
+                
+                <div id="scenario-container" class="space-y-6">
+                    <!-- Scenario will be loaded here -->
+                </div>
+                
+                <div class="text-center mt-6">
+                    <button onclick="loadScenario()" class="bg-gradient-to-r from-purple-500 to-pink-600 text-white px-6 py-3 rounded-lg font-semibold hover:from-purple-600 hover:to-pink-700 transition-all">
+                        Try Another Scenario
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dignity Pledge -->
+            <div class="bg-gradient-to-r from-pink-500 to-purple-600 rounded-2xl p-8 text-white text-center">
+                <h3 class="text-2xl font-bold mb-4">💖 My Dignity Pledge</h3>
+                <div class="bg-white/20 backdrop-blur-sm rounded-lg p-6 mb-6">
+                    <p class="text-lg leading-relaxed">
+                        "I am worthy of respect and kindness. I will stand up for myself and others. 
+                        I will pursue my dreams with confidence. I will treat myself and others with dignity. 
+                        I am strong, capable, and deserving of all good things in life."
+                    </p>
+                </div>
+                <button onclick="takePledge()" class="bg-white text-pink-600 px-8 py-3 rounded-full font-bold hover:bg-gray-100 transition-all transform hover:scale-105">
+                    Take the Pledge 🌟
+                </button>
+            </div>
+        </section>
+
+        <!-- Gender Equality Section -->
+        <section id="equality" class="section-content hidden">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">⚖️ Gender Equality & Empowerment</h2>
+                <p class="text-lg text-gray-600">Building a world where everyone has equal opportunities</p>
+            </div>
+
+            <!-- Equality Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white rounded-2xl p-6 shadow-lg card-hover text-center">
+                    <div class="text-4xl font-bold text-pink-600 mb-2">50%</div>
+                    <div class="text-gray-600">of the world's population are women and girls</div>
+                </div>
+                <div class="bg-white rounded-2xl p-6 shadow-lg card-hover text-center">
+                    <div class="text-4xl font-bold text-purple-600 mb-2">130M</div>
+                    <div class="text-gray-600">girls are out of school globally</div>
+                </div>
+                <div class="bg-white rounded-2xl p-6 shadow-lg card-hover text-center">
+                    <div class="text-4xl font-bold text-blue-600 mb-2">25%</div>
+                    <div class="text-gray-600">more income when women participate equally</div>
+                </div>
+            </div>
+
+            <!-- Breaking Stereotypes -->
+            <div class="bg-white rounded-2xl p-6 shadow-lg card-hover mb-8">
+                <h3 class="text-2xl font-semibold text-gray-800 mb-6 text-center">🚫 Breaking Gender Stereotypes</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <h4 class="text-lg font-semibold text-red-600">❌ Harmful Stereotypes</h4>
+                        <div class="space-y-3">
+                            <div class="bg-red-50 p-3 rounded-lg border-l-4 border-red-400">
+                                <p class="text-red-800">"Girls are not good at math and science"</p>
+                            </div>
+                            <div class="bg-red-50 p-3 rounded-lg border-l-4 border-red-400">
+                                <p class="text-red-800">"Girls should be quiet and submissive"</p>
+                            </div>
+                            <div class="bg-red-50 p-3 rounded-lg border-l-4 border-red-400">
+                                <p class="text-red-800">"A girl's main role is to be a wife and mother"</p>
+                            </div>
+                            <div class="bg-red-50 p-3 rounded-lg border-l-4 border-red-400">
+                                <p class="text-red-800">"Girls are too emotional to be leaders"</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <h4 class="text-lg font-semibold text-green-600">✅ The Truth</h4>
+                        <div class="space-y-3">
+                            <div class="bg-green-50 p-3 rounded-lg border-l-4 border-green-400">
+                                <p class="text-green-800">Girls excel in all subjects when given equal opportunities</p>
+                            </div>
+                            <div class="bg-green-50 p-3 rounded-lg border-l-4 border-green-400">
+                                <p class="text-green-800">Girls can be strong leaders and confident speakers</p>
+                            </div>
+                            <div class="bg-green-50 p-3 rounded-lg border-l-4 border-green-400">
+                                <p class="text-green-800">Girls can choose any career path they desire</p>
+                            </div>
+                            <div class="bg-green-50 p-3 rounded-lg border-l-4 border-green-400">
+                                <p class="text-green-800">Emotional intelligence is a leadership strength</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Women Role Models -->
+            <div class="bg-white rounded-2xl p-6 shadow-lg card-hover mb-8">
+                <h3 class="text-2xl font-semibold text-gray-800 mb-6 text-center">🌟 Inspiring Women Leaders</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="text-center">
+                        <div class="w-20 h-20 bg-gradient-to-r from-purple-400 to-pink-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl">👩‍⚖️</span>
+                        </div>
+                        <h4 class="font-semibold text-gray-800">Inyumba Aloisea</h4>
+                        <p class="text-sm text-gray-600">Former Executive Secretary of Rwanda's National Unity and Reconciliation Commission</p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="w-20 h-20 bg-gradient-to-r from-blue-400 to-purple-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl">👩‍💼</span>
+                        </div>
+                        <h4 class="font-semibold text-gray-800">Monique Nsanzabaganwa</h4>
+                        <p class="text-sm text-gray-600">Deputy Chairperson of the African Union Commission</p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="w-20 h-20 bg-gradient-to-r from-green-400 to-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl">👩‍🔬</span>
+                        </div>
+                        <h4 class="font-semibold text-gray-800">Dr. Diane Gashumba</h4>
+                        <p class="text-sm text-gray-600">Minister of Health, leading Rwanda's healthcare transformation</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Steps -->
+            <div class="bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl p-8 text-white">
+                <h3 class="text-2xl font-bold mb-6 text-center">🚀 How You Can Promote Equality</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white/20 backdrop-blur-sm rounded-lg p-4">
+                        <h4 class="font-semibold mb-3">🎯 Personal Actions</h4>
+                        <ul class="space-y-2 text-sm">
+                            <li>• Challenge stereotypes when you hear them</li>
+                            <li>• Support other girls in their goals</li>
+                            <li>• Speak up for yourself and others</li>
+                            <li>• Pursue your interests regardless of gender norms</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="bg-white/20 backdrop-blur-sm rounded-lg p-4">
+                        <h4 class="font-semibold mb-3">🌍 Community Actions</h4>
+                        <ul class="space-y-2 text-sm">
+                            <li>• Start or join girls' empowerment groups</li>
+                            <li>• Mentor younger girls</li>
+                            <li>• Advocate for equal opportunities in school</li>
+                            <li>• Share stories of successful women</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Learn Section -->
+        <section id="learn" class="section-content hidden">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">🎓 Learn & Grow</h2>
+                <p class="text-lg text-gray-600">Interactive courses designed to empower and educate</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Course Cards -->
+                <div class="bg-white rounded-2xl p-6 shadow-lg card-hover">
+                    <div class="text-center mb-4">
+                        <div class="w-16 h-16 bg-gradient-to-r from-pink-400 to-purple-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl">💪</span>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-800">Self-Confidence Building</h3>
+                    </div>
+                    <div class="mb-4">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 0%"></div>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-2">0% Complete • 8 lessons</p>
+                    </div>
+                    <p class="text-gray-600 mb-4">Learn techniques to build self-esteem, overcome self-doubt, and develop a positive self-image.</p>
+                    <button onclick="startCourse('confidence')" class="w-full bg-gradient-to-r from-pink-500 to-purple-600 text-white py-2 rounded-lg font-semibold hover:from-pink-600 hover:to-purple-700 transition-all">
+                        Start Course
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 shadow-lg card-hover">
+                    <div class="text-center mb-4">
+                        <div class="w-16 h-16 bg-gradient-to-r from-red-400 to-pink-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl">🩸</span>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-800">Menstrual Health & Hygiene</h3>
+                    </div>
+                    <div class="mb-4">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 0%"></div>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-2">0% Complete • 6 lessons</p>
+                    </div>
+                    <p class="text-gray-600 mb-4">Comprehensive education about menstrual health, hygiene practices, and breaking the stigma.</p>
+                    <button onclick="startCourse('menstrual')" class="w-full bg-gradient-to-r from-red-500 to-pink-600 text-white py-2 rounded-lg font-semibold hover:from-red-600 hover:to-pink-700 transition-all">
+                        Start Course
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 shadow-lg card-hover">
+                    <div class="text-center mb-4">
+                        <div class="w-16 h-16 bg-gradient-to-r from-blue-400 to-purple-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl">🛡️</span>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-800">Digital Safety</h3>
+                    </div>
+                    <div class="mb-4">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 0%"></div>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-2">0% Complete • 5 lessons</p>
+                    </div>
+                    <p class="text-gray-600 mb-4">Stay safe online, protect your privacy, and navigate digital spaces confidently.</p>
+                    <button onclick="startCourse('digital')" class="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white py-2 rounded-lg font-semibold hover:from-blue-600 hover:to-purple-700 transition-all">
+                        Start Course
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 shadow-lg card-hover">
+                    <div class="text-center mb-4">
+                        <div class="w-16 h-16 bg-gradient-to-r from-green-400 to-teal-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl">👑</span>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-800">Leadership Skills</h3>
+                    </div>
+                    <div class="mb-4">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 0%"></div>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-2">0% Complete • 10 lessons</p>
+                    </div>
+                    <p class="text-gray-600 mb-4">Develop leadership qualities, communication skills, and learn to inspire others.</p>
+                    <button onclick="startCourse('leadership')" class="w-full bg-gradient-to-r from-green-500 to-teal-600 text-white py-2 rounded-lg font-semibold hover:from-green-600 hover:to-teal-700 transition-all">
+                        Start Course
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 shadow-lg card-hover">
+                    <div class="text-center mb-4">
+                        <div class="w-16 h-16 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl">💰</span>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-800">Financial Literacy</h3>
+                    </div>
+                    <div class="mb-4">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 0%"></div>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-2">0% Complete • 7 lessons</p>
+                    </div>
+                    <p class="text-gray-600 mb-4">Learn about money management, saving, budgeting, and financial independence.</p>
+                    <button onclick="startCourse('financial')" class="w-full bg-gradient-to-r from-yellow-500 to-orange-600 text-white py-2 rounded-lg font-semibold hover:from-yellow-600 hover:to-orange-700 transition-all">
+                        Start Course
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 shadow-lg card-hover">
+                    <div class="text-center mb-4">
+                        <div class="w-16 h-16 bg-gradient-to-r from-purple-400 to-pink-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl">🤝</span>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-800">Healthy Relationships</h3>
+                    </div>
+                    <div class="mb-4">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 0%"></div>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-2">0% Complete • 6 lessons</p>
+                    </div>
+                    <p class="text-gray-600 mb-4">Understand healthy relationships, boundaries, and communication skills.</p>
+                    <button onclick="startCourse('relationships')" class="w-full bg-gradient-to-r from-purple-500 to-pink-600 text-white py-2 rounded-lg font-semibold hover:from-purple-600 hover:to-pink-700 transition-all">
+                        Start Course
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Profile Section -->
+        <section id="profile" class="section-content hidden">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">👤 My Profile</h2>
+                <p class="text-lg text-gray-600">Track your progress and celebrate your achievements</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Profile Info -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white rounded-2xl p-6 shadow-lg card-hover text-center">
+                        <div class="w-24 h-24 bg-gradient-to-r from-pink-400 to-purple-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-4xl text-white">👧</span>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Sarah M.</h3>
+                        <p class="text-gray-600 mb-4">Member since January 2024</p>
+                        
+                        <div class="space-y-3 text-left">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Stories Shared:</span>
+                                <span class="font-semibold">3</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Support Given:</span>
+                                <span class="font-semibold">47</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Courses Completed:</span>
+                                <span class="font-semibold">2</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Level:</span>
+                                <span class="font-semibold text-pink-600">Rising Star ⭐</span>
+                            </div>
+                        </div>
+                        
+                        <button onclick="editProfile()" class="w-full mt-6 bg-gradient-to-r from-pink-500 to-purple-600 text-white py-2 rounded-lg font-semibold hover:from-pink-600 hover:to-purple-700 transition-all">
+                            Edit Profile
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Achievements & Progress -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Badges -->
+                    <div class="bg-white rounded-2xl p-6 shadow-lg card-hover">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">🏆 My Badges</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="text-center p-4 bg-yellow-50 rounded-lg">
+                                <div class="text-3xl mb-2">🌟</div>
+                                <div class="text-sm font-semibold">First Story</div>
+                            </div>
+                            <div class="text-center p-4 bg-pink-50 rounded-lg">
+                                <div class="text-3xl mb-2">💗</div>
+                                <div class="text-sm font-semibold">Supportive Friend</div>
+                            </div>
+                            <div class="text-center p-4 bg-purple-50 rounded-lg">
+                                <div class="text-3xl mb-2">🎓</div>
+                                <div class="text-sm font-semibold">Quick Learner</div>
+                            </div>
+                            <div class="text-center p-4 bg-gray-100 rounded-lg opacity-50">
+                                <div class="text-3xl mb-2">👑</div>
+                                <div class="text-sm font-semibold">Leader</div>
+                                <div class="text-xs text-gray-500">Locked</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Course Progress -->
+                    <div class="bg-white rounded-2xl p-6 shadow-lg card-hover">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">📚 Course Progress</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="text-gray-700">Self-Confidence Building</span>
+                                    <span class="text-sm text-gray-500">100%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 100%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="text-gray-700">Digital Safety</span>
+                                    <span class="text-sm text-gray-500">80%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 80%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="text-gray-700">Leadership Skills</span>
+                                    <span class="text-sm text-gray-500">30%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 30%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="bg-white rounded-2xl p-6 shadow-lg card-hover">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">📈 Recent Activity</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center space-x-3 p-3 bg-green-50 rounded-lg">
+                                <span class="text-green-600">✅</span>
+                                <span class="text-gray-700">Completed "Digital Safety" lesson 4</span>
+                                <span class="text-sm text-gray-500 ml-auto">2 hours ago</span>
+                            </div>
+                            <div class="flex items-center space-x-3 p-3 bg-pink-50 rounded-lg">
+                                <span class="text-pink-600">💗</span>
+                                <span class="text-gray-700">Supported Amina's story</span>
+                                <span class="text-sm text-gray-500 ml-auto">1 day ago</span>
+                            </div>
+                            <div class="flex items-center space-x-3 p-3 bg-purple-50 rounded-lg">
+                                <span class="text-purple-600">📖</span>
+                                <span class="text-gray-700">Shared "My Leadership Journey"</span>
+                                <span class="text-sm text-gray-500 ml-auto">3 days ago</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 mt-16">
+        <div class="max-w-6xl mx-auto px-4 text-center">
+            <div class="mb-6">
+                <h3 class="text-2xl font-bold mb-2">GirlTalk Stories 🌸</h3>
+                <p class="text-gray-300">Empowering girls, one story at a time</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-6">
+                <div>
+                    <h4 class="font-semibold mb-3">🛡️ Safe Space Promise</h4>
+                    <p class="text-sm text-gray-300">We are committed to maintaining a safe, supportive environment for all girls.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-3">🤝 Get Support</h4>
+                    <p class="text-sm text-gray-300">Need help? Our trained mentors are here 24/7 to provide guidance and support.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-3">📞 Emergency Contacts</h4>
+                    <p class="text-sm text-gray-300">Crisis Hotline: +250 788 123 456<br>Camp Counselor: +250 788 654 321</p>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 pt-6">
+                <p class="text-gray-400">&copy; 2025 GirlTalk Stories | Built with 💖 for Mahama Refugee Camp</p>
+                <p class="text-sm text-gray-500 mt-2">Supported by UNICEF, Plan International, and AIRD</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Course Modal -->
+    <div id="course-modal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h2 id="course-modal-title" class="text-2xl font-bold text-gray-900"></h2>
+                <button onclick="closeCourseModal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            <div id="course-modal-body">
+                <!-- Course content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentSection = 'stories';
+        let currentChatRoom = null;
+        let userProgress = {
+            confidence: 0,
+            menstrual: 0,
+            digital: 80,
+            leadership: 30,
+            financial: 0,
+            relationships: 0
+        };
+
+        // Navigation
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.section-content').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.remove('hidden');
+            
+            // Update navigation buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-pink-500', 'text-white');
+                btn.classList.add('text-pink-600', 'hover:bg-pink-100');
+            });
+            
+            event.target.classList.add('bg-pink-500', 'text-white');
+            event.target.classList.remove('text-pink-600', 'hover:bg-pink-100');
+            
+            currentSection = sectionId;
+            
+            // Load section-specific content
+            if (sectionId === 'dignity') {
+                loadScenario();
+            }
+        }
+
+        // Story functionality
+        function submitStory(event) {
+            event.preventDefault();
+            
+            const title = document.getElementById('story-title').value;
+            const content = document.getElementById('story-content').value;
+            const category = document.getElementById('story-category').value;
+            
+            if (!title || !content) {
+                showNotification('Please fill in all fields', 'error');
+                return;
+            }
+            
+            // Create new story element
+            const storyFeed = document.getElementById('story-feed');
+            const newStory = document.createElement('div');
+            newStory.className = 'story-card rounded-2xl p-6 shadow-lg card-hover';
+            
+            const categoryEmojis = {
+                education: '📚',
+                leadership: '👑',
+                health: '🏥',
+                friendship: '👭',
+                dreams: '🌟',
+                challenges: '💪'
+            };
+            
+            newStory.innerHTML = `
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-gradient-to-r from-pink-400 to-purple-500 rounded-full flex items-center justify-center text-white font-bold text-lg mr-4">Y</div>
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-800">"${title}" – You</h3>
+                            <p class="text-sm text-gray-500">${getCategoryName(category)} • Just now</p>
+                        </div>
+                    </div>
+                    <span class="badge badge-pink">✨ New</span>
+                </div>
+                <p class="text-gray-700 mb-4">${content}</p>
+                <div class="flex items-center justify-between">
+                    <div class="flex space-x-4">
+                        <button onclick="supportStory(this)" class="flex items-center space-x-2 text-pink-600 hover:text-pink-700 transition-colors">
+                            <span class="text-lg">💗</span>
+                            <span class="support-count">1</span>
+                            <span>Support</span>
+                        </button>
+                        <button onclick="openComments()" class="flex items-center space-x-2 text-gray-600 hover:text-gray-700 transition-colors">
+                            <span>💬</span>
+                            <span>0 Comments</span>
+                        </button>
+                    </div>
+                    <button onclick="shareStory()" class="text-purple-600 hover:text-purple-700 transition-colors">
+                        <span>🔗 Share</span>
+                    </button>
+                </div>
+            `;
+            
+            storyFeed.insertBefore(newStory, storyFeed.firstChild);
+            
+            // Reset form
+            event.target.reset();
+            
+            // Show success notification
+            showNotification('Your story has been shared! 🌟', 'success');
+            
+            // Add floating hearts animation
+            createFloatingHearts(event.target);
+        }
+
+        function getCategoryName(category) {
+            const names = {
+                education: 'Education & Learning',
+                leadership: 'Leadership & Confidence',
+                health: 'Health & Wellness',
+                friendship: 'Friendship & Support',
+                dreams: 'Dreams & Aspirations',
+                challenges: 'Overcoming Challenges'
+            };
+            return names[category] || category;
+        }
+
+        function supportStory(button) {
+            const countElement = button.querySelector('.support-count');
+            let count = parseInt(countElement.textContent);
+            count++;
+            countElement.textContent = count;
+            
+            // Add animation
+            button.classList.add('animate-pulse-gentle');
+            setTimeout(() => button.classList.remove('animate-pulse-gentle'), 1000);
+            
+            // Create floating hearts
+            createFloatingHearts(button);
+            
+            showNotification('Support sent! 💗', 'success');
+        }
+
+        function createFloatingHearts(element) {
+            const rect = element.getBoundingClientRect();
+            const heartsContainer = document.createElement('div');
+            heartsContainer.className = 'floating-hearts';
+            heartsContainer.style.left = rect.left + 'px';
+            heartsContainer.style.top = rect.top + 'px';
+            
+            for (let i = 0; i < 5; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.textContent = '💗';
+                heart.style.left = Math.random() * 50 + 'px';
+                heart.style.animationDelay = i * 0.2 + 's';
+                heartsContainer.appendChild(heart);
+            }
+            
+            document.body.appendChild(heartsContainer);
+            
+            setTimeout(() => {
+                document.body.removeChild(heartsContainer);
+            }, 2000);
+        }
+
+        // Chat functionality
+        function openChatRoom(roomId) {
+            currentChatRoom = roomId;
+            document.getElementById('chat-interface').classList.remove('hidden');
+            
+            const roomTitles = {
+                confidence: 'Confidence Corner 💪',
+                health: 'Health & Wellness 🏥',
+                dreams: 'Dreams & Goals 🌟'
+            };
+            
+            document.getElementById('chat-room-title').textContent = roomTitles[roomId];
+            
+            // Load sample messages
+            loadChatMessages(roomId);
+            
+            // Simulate typing indicator
+            setTimeout(() => {
+                document.querySelector('.typing-indicator').style.display = 'flex';
+                setTimeout(() => {
+                    document.querySelector('.typing-indicator').style.display = 'none';
+                    addChatMessage('Welcome to ' + roomTitles[roomId] + '! Feel free to share and support each other. 🌟', false, 'Moderator');
+                }, 2000);
+            }, 1000);
+        }
+
+        function closeChatRoom() {
+            document.getElementById('chat-interface').classList.add('hidden');
+            currentChatRoom = null;
+        }
+
+        function loadChatMessages(roomId) {
+            const messagesContainer = document.getElementById('chat-messages');
+            messagesContainer.innerHTML = '';
+            
+            const sampleMessages = {
+                confidence: [
+                    { text: "I gave a presentation today and it went well! 😊", sent: false, user: "Amina" },
+                    { text: "That's amazing! I'm still working on my public speaking.", sent: true, user: "You" },
+                    { text: "Practice makes perfect! You've got this! 💪", sent: false, user: "Sarah" }
+                ],
+                health: [
+                    { text: "Does anyone have tips for staying healthy during exams?", sent: false, user: "Grace" },
+                    { text: "I drink lots of water and take short walks between studying!", sent: true, user: "You" },
+                    { text: "Great advice! Also remember to get enough sleep 😴", sent: false, user: "Dr. Marie" }
+                ],
+                dreams: [
+                    { text: "I want to become a doctor someday 👩‍⚕️", sent: false, user: "Claudine" },
+                    { text: "That's an amazing goal! What subjects are you focusing on?", sent: true, user: "You" },
+                    { text: "Biology and chemistry are my favorites right now!", sent: false, user: "Claudine" }
+                ]
+            };
+            
+            const messages = sampleMessages[roomId] || [];
+            messages.forEach(msg => {
+                addChatMessage(msg.text, msg.sent, msg.user);
+            });
+        }
+
+        function addChatMessage(text, sent, user) {
+            const messagesContainer = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-message ${sent ? 'message-sent' : 'message-received'}`;
+            
+            if (!sent) {
+                messageDiv.innerHTML = `
+                    <div class="text-xs text-gray-500 mb-1">${user}</div>
+                    <div>${text}</div>
+                `;
+            } else {
+                messageDiv.innerHTML = `<div>${text}</div>`;
+            }
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            addChatMessage(message, true, 'You');
+            input.value = '';
+            
+            // Simulate response
+            setTimeout(() => {
+                const responses = [
+                    "Thank you for sharing! 💗",
+                    "That's really inspiring!",
+                    "You're so brave for speaking up!",
+                    "We're here to support you! 🤗",
+                    "That's a great perspective!"
+                ];
+                const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                addChatMessage(randomResponse, false, 'Community Member');
+            }, 1000 + Math.random() * 2000);
+        }
+
+        // Dignity scenarios
+        const scenarios = [
+            {
+                title: "Classroom Situation",
+                description: "A classmate keeps making jokes about girls not being good at math during class.",
+                options: [
+                    { text: "Ignore it and stay quiet", feedback: "While avoiding conflict might feel safer, speaking up helps create change. Your voice matters!" },
+                    { text: "Talk to the teacher privately after class", feedback: "Excellent choice! Seeking support from authority figures is a smart way to address the issue." },
+                    { text: "Confidently say 'That's not true, girls can excel at any subject'", feedback: "Great response! Standing up for yourself and other girls shows courage and helps change attitudes." }
+                ]
+            },
+            {
+                title: "Family Discussion",
+                description: "Your family suggests you should focus on 'traditional' roles instead of your dream career.",
+                options: [
+                    { text: "Give up on your dreams to avoid conflict", feedback: "Your dreams are valid and important! Consider finding ways to communicate your passion respectfully." },
+                    { text: "Explain your goals and show examples of successful women in your field", feedback: "Perfect approach! Education and examples can help change perspectives over time." },
+                    { text: "Ask for support from a mentor or counselor", feedback: "Wise choice! Having an advocate can help you navigate difficult conversations with family." }
+                ]
+            },
+            {
+                title: "Peer Pressure",
+                description: "Friends are pressuring you to skip school to hang out, saying 'education isn't that important for girls.'",
+                options: [
+                    { text: "Go along to fit in with the group", feedback: "Fitting in is important, but not at the cost of your future. Your education is your pathway to independence!" },
+                    { text: "Firmly say no and explain why education matters to you", feedback: "Excellent! Standing firm in your values shows strength and might inspire others too." },
+                    { text: "Suggest an alternative activity that doesn't involve skipping school", feedback: "Great compromise! This shows leadership and helps maintain friendships while staying true to your goals." }
+                ]
+            }
+        ];
+
+        function loadScenario() {
+            const scenario = scenarios[Math.floor(Math.random() * scenarios.length)];
+            const container = document.getElementById('scenario-container');
+            
+            container.innerHTML = `
+                <div class="bg-blue-50 p-6 rounded-lg border-l-4 border-blue-400">
+                    <h4 class="text-lg font-semibold text-blue-800 mb-3">${scenario.title}</h4>
+                    <p class="text-blue-700 mb-4">${scenario.description}</p>
+                    <p class="text-sm text-blue-600 mb-4"><strong>What would you do?</strong></p>
+                    <div class="space-y-3">
+                        ${scenario.options.map((option, index) => `
+                            <button onclick="selectScenarioOption(${index})" class="w-full text-left p-3 bg-white rounded-lg border border-blue-200 hover:border-blue-400 transition-colors scenario-option">
+                                ${option.text}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="scenario-feedback" class="hidden mt-4 p-4 bg-green-50 border border-green-200 rounded-lg">
+                        <!-- Feedback will appear here -->
+                    </div>
+                </div>
+            `;
+            
+            // Store current scenario for feedback
+            window.currentScenario = scenario;
+        }
+
+        function selectScenarioOption(optionIndex) {
+            const feedback = window.currentScenario.options[optionIndex].feedback;
+            const feedbackDiv = document.getElementById('scenario-feedback');
+            
+            feedbackDiv.innerHTML = `
+                <div class="flex items-start">
+                    <span class="text-green-600 mr-2 mt-1">💡</span>
+                    <div>
+                        <h5 class="font-semibold text-green-800 mb-2">Reflection:</h5>
+                        <p class="text-green-700">${feedback}</p>
+                    </div>
+                </div>
+            `;
+            
+            feedbackDiv.classList.remove('hidden');
+            
+            // Disable all option buttons
+            document.querySelectorAll('.scenario-option').forEach(btn => {
+                btn.disabled = true;
+                btn.classList.add('opacity-50', 'cursor-not-allowed');
+            });
+        }
+
+        function takePledge() {
+            showNotification('Thank you for taking the dignity pledge! You are strong and worthy of respect. 👑', 'success');
+            
+            // Add badge to profile (simulate)
+            setTimeout(() => {
+                showNotification('New badge earned: Dignity Champion! 🏆', 'info');
+            }, 2000);
+        }
+
+        // Course functionality
+        function startCourse(courseId) {
+            const courseData = {
+                confidence: {
+                    title: "Self-Confidence Building Course",
+                    content: `
+                        <div class="space-y-6">
+                            <div class="bg-pink-50 p-4 rounded-lg">
+                                <h3 class="text-lg font-semibold text-pink-800 mb-2">Lesson 1: Understanding Self-Worth</h3>
+                                <p class="text-pink-700 mb-4">Learn about the foundation of self-confidence and why you are inherently valuable.</p>
+                                <div class="space-y-3">
+                                    <h4 class="font-semibold">Key Points:</h4>
+                                    <ul class="list-disc list-inside space-y-1 text-sm">
+                                        <li>Your worth is not determined by others' opinions</li>
+                                        <li>Everyone has unique strengths and talents</li>
+                                        <li>Mistakes are opportunities to learn and grow</li>
+                                        <li>Self-compassion is as important as compassion for others</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-purple-50 p-4 rounded-lg">
+                                <h4 class="font-semibold text-purple-800 mb-2">💪 Practice Exercise</h4>
+                                <p class="text-purple-700 mb-3">Write down 5 things you're proud of about yourself:</p>
+                                <textarea class="w-full p-3 border border-purple-200 rounded-lg" rows="4" placeholder="1. I am kind to others..."></textarea>
+                            </div>
+                            
+                            <div class="flex justify-between">
+                                <button onclick="closeCourseModal()" class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                                    Close
+                                </button>
+                                <button onclick="completeLesson('confidence', 1)" class="px-6 py-2 bg-gradient-to-r from-pink-500 to-purple-600 text-white rounded-lg hover:from-pink-600 hover:to-purple-700">
+                                    Complete Lesson
+                                </button>
+                            </div>
+                        </div>
+                    `
+                },
+                menstrual: {
+                    title: "Menstrual Health & Hygiene Course",
+                    content: `
+                        <div class="space-y-6">
+                            <div class="bg-red-50 p-4 rounded-lg">
+                                <h3 class="text-lg font-semibold text-red-800 mb-2">Lesson 1: Understanding Menstruation</h3>
+                                <p class="text-red-700 mb-4">Learn the facts about menstruation and why it's a normal, healthy part of life.</p>
+                                <div class="space-y-3">
+                                    <h4 class="font-semibold">What You'll Learn:</h4>
+                                    <ul class="list-disc list-inside space-y-1 text-sm">
+                                        <li>The menstrual cycle and what happens in your body</li>
+                                        <li>Normal vs. concerning symptoms</li>
+                                        <li>Proper hygiene practices and products</li>
+                                        <li>Managing pain and discomfort naturally</li>
+                                        <li>Breaking myths and stigma</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-pink-50 p-4 rounded-lg">
+                                <h4 class="font-semibold text-pink-800 mb-2">🩸 Important Facts</h4>
+                                <div class="space-y-2 text-sm text-pink-700">
+                                    <p>• Menstruation is a sign of health, not illness</p>
+                                    <p>• Every girl's cycle is different and that's normal</p>
+                                    <p>• You can continue all normal activities during your period</p>
+                                    <p>• Proper hygiene prevents infections and discomfort</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex justify-between">
+                                <button onclick="closeCourseModal()" class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                                    Close
+                                </button>
+                                <button onclick="completeLesson('menstrual', 1)" class="px-6 py-2 bg-gradient-to-r from-red-500 to-pink-600 text-white rounded-lg hover:from-red-600 hover:to-pink-700">
+                                    Complete Lesson
+                                </button>
+                            </div>
+                        </div>
+                    `
+                }
+            };
+            
+            const course = courseData[courseId];
+            if (course) {
+                document.getElementById('course-modal-title').textContent = course.title;
+                document.getElementById('course-modal-body').innerHTML = course.content;
+                document.getElementById('course-modal').style.display = 'block';
+            }
+        }
+
+        function closeCourseModal() {
+            document.getElementById('course-modal').style.display = 'none';
+        }
+
+        function completeLesson(courseId, lessonNumber) {
+            userProgress[courseId] = Math.min(100, userProgress[courseId] + 12.5); // Assuming 8 lessons per course
+            
+            showNotification(`Lesson ${lessonNumber} completed! Great job! 🎉`, 'success');
+            closeCourseModal();
+            
+            // Update progress if on profile page
+            if (currentSection === 'profile') {
+                updateProgressBars();
+            }
+        }
+
+        function updateProgressBars() {
+            // This would update the progress bars in the profile section
+            // Implementation depends on the specific progress bar elements
+        }
+
+        // Profile functionality
+        function editProfile() {
+            showNotification('Profile editing feature coming soon! 👤', 'info');
+        }
+
+        // Utility functions
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            // Trigger animation
+            setTimeout(() => notification.classList.add('show'), 100);
+            
+            // Remove notification
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => document.body.removeChild(notification), 300);
+            }, 3000);
+        }
+
+        function openComments() {
+            showNotification('Comments feature coming soon! 💬', 'info');
+        }
+
+        function shareStory() {
+            showNotification('Story shared! 🔗', 'success');
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load initial scenario
+            loadScenario();
+            
+            // Add enter key support for chat
+            document.getElementById('chat-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+            
+            // Close modals when clicking outside
+            window.onclick = function(event) {
+                const courseModal = document.getElementById('course-modal');
+                if (event.target === courseModal) {
+                    courseModal.style.display = 'none';
+                }
+            };
+        });
+
+        // Initialize page
+        showSection('stories');
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99274438d0698a47',t:'MTc2MTExNzk4Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
